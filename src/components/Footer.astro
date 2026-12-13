@@ -5,7 +5,7 @@ import { getLangFromUrl, useTranslations } from "../i18n/utils.js";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const year = 2026;
+const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-surface0 bg-crust">

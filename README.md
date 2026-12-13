@@ -1,43 +1,20 @@
-# Astro Starter Kit: Minimal
+# willyw.dev
+
+Meine private Homepage. Astro, Tailwind, statisch gebaut und auf Vercel gehostet.
+
+## Lokal starten
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # Ausgabe in dist/ bzw. .vercel/output/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Wo was liegt
 
-## 🚀 Project Structure
+- `src/data/`: Projekte, Skills, Downloads und Seiten-Metadaten
+- `src/i18n/ui.js`: alle Texte auf Deutsch und Englisch
+- `src/components/sections/`: die einzelnen Abschnitte der Startseite
+- `scripts/`: Generatoren für Favicons, OG-Bild und den Höhenlinien-Hintergrund (`public/topo.svg`). Die nötigen Pakete stehen jeweils oben im Skript, sie sind bewusst keine Projekt-Abhängigkeiten.
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Security-Header und Content-Security-Policy werden in `astro.config.mjs` gesetzt.

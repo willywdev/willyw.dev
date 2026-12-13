@@ -18,7 +18,7 @@ function resolveHref(href) {
 >
   <nav
     class="mx-auto flex max-w-5xl items-center gap-6 px-6 py-4 sm:px-8"
-    aria-label="Hauptnavigation"
+    aria-label={t("nav.aria.main")}
   >
     <a
       href={lang === "en" ? "/en/" : "/"}
@@ -62,7 +62,9 @@ function resolveHref(href) {
       <button
         id="mobile-menu-toggle"
         type="button"
-        aria-label="Menü öffnen"
+        aria-label={t("nav.aria.open")}
+        data-label-open={t("nav.aria.open")}
+        data-label-close={t("nav.aria.close")}
         aria-expanded="false"
         aria-controls="mobile-menu"
         class="relative flex size-6 items-center justify-center text-subtext1 transition-colors hover:text-white sm:hidden"
@@ -158,7 +160,7 @@ function resolveHref(href) {
     if (iconMenu) iconMenu.classList.add("icon-hidden");
     if (iconClose) iconClose.classList.add("icon-visible");
     toggle.setAttribute("aria-expanded", "true");
-    toggle.setAttribute("aria-label", "Menü schließen");
+    toggle.setAttribute("aria-label", toggle.dataset.labelClose ?? "");
   }
 
   function closeMenu() {
@@ -171,7 +173,7 @@ function resolveHref(href) {
     if (iconMenu) iconMenu.classList.remove("icon-hidden");
     if (iconClose) iconClose.classList.remove("icon-visible");
     toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "Menü öffnen");
+    toggle.setAttribute("aria-label", toggle.dataset.labelOpen ?? "");
   }
 
   function initMenu() {
@@ -200,5 +202,5 @@ function resolveHref(href) {
     });
   }
 
-  document.addEventListener("astro:page-load", initMenu);
+  initMenu();
 </script>

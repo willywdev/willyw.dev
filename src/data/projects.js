@@ -19,25 +19,4 @@ export const projects = [
     href: "https://www.masterportal.org",
     tags: ["Vue", "OpenLayers", "Open Source"],
   },
-  {
-    title: { de: "Demnächst", en: "Coming soon" },
-    description: { de: "Weiteres Projekt folgt in Kürze.", en: "Another project — coming soon." },
-    icon: "lucide:circle-dashed",
-    href: "#",
-    tags: [],
-  },
-  {
-    title: { de: "Demnächst", en: "Coming soon" },
-    description: { de: "Weiteres Projekt folgt in Kürze.", en: "Another project — coming soon." },
-    icon: "lucide:circle-dashed",
-    href: "#",
-    tags: [],
-  },
-  {
-    title: { de: "Demnächst", en: "Coming soon" },
-    description: { de: "Weiteres Projekt folgt in Kürze.", en: "Another project — coming soon." },
-    icon: "lucide:circle-dashed",
-    href: "#",
-    tags: [],
-  },
 ];
