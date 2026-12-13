@@ -15,5 +15,7 @@ export const site = {
 };
 
 export const nav = [
-  { key: "nav.downloads", href: "/downloads" },
+  { key: "nav.about", href: "/#ueber" },
+  { key: "nav.stack", href: "/#stack" },
+  { key: "nav.projects", href: "/#projekte" },
 ];

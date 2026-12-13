@@ -9,7 +9,7 @@ const enHref = getAlternatePath(Astro.url, "en");
 ---
 
 {/* nudge down to baseline-align the smaller mono labels with the sans nav links */}
-<span class="flex translate-y-[1.5px] items-center gap-1 font-mono text-[12.5px]" aria-label={t("lang.switch")}>
+<span role="group" class="flex translate-y-[1.5px] items-center gap-1 font-mono text-[12.5px]" aria-label={t("lang.switch")}>
   {lang === "de" ? (
     <span class="text-white" aria-current="true">DE</span>
   ) : (
@@ -23,14 +23,12 @@ const enHref = getAlternatePath(Astro.url, "en");
   )}
 </span>
 
-<script is:inline>
-  if (!window.__langSwitcherListener) {
-    window.__langSwitcherListener = true;
-    document.addEventListener("click", function(e) {
-      var target = e.target.closest("[data-setlang]");
-      if (target) {
-        localStorage.setItem("lang", target.getAttribute("data-setlang"));
-      }
-    });
-  }
+<script>
+  document.addEventListener("click", (e) => {
+    const target = e.target instanceof Element ? e.target.closest("[data-setlang]") : null;
+    if (!target) return;
+    try {
+      localStorage.setItem("lang", target.getAttribute("data-setlang") ?? "de");
+    } catch {}
+  });
 </script>

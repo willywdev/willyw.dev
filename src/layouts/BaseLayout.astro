@@ -4,7 +4,6 @@ import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import { site } from "../data/site.js";
 import { getLangFromUrl, useTranslations, getAlternatePath } from "../i18n/utils.js";
-import { ClientRouter } from "astro:transitions";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -14,6 +13,10 @@ const {
   description = t("meta.description"),
   noindex = false,
 } = Astro.props;
+
+const otherLang = lang === "de" ? "en" : "de";
+const tOther = useTranslations(otherLang);
+const otherHref = getAlternatePath(Astro.url, otherLang);
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const deHref = new URL(getAlternatePath(Astro.url, "de"), site.url).href;
@@ -45,35 +48,6 @@ const siteSchema = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <script is:inline>
-      try {
-        const stored = localStorage.getItem("lang");
-        const valid = stored === "de" || stored === "en";
-        const path = location.pathname;
-        const current = path === "/en" || path.startsWith("/en/") ? "en" : "de";
-        let target;
-        if (valid) {
-          target = stored;
-        } else {
-          const nav = (navigator.languages || [navigator.language || "de"]);
-          target = "de";
-          for (const l of nav) {
-            if (l.startsWith("en")) { target = "en"; break; }
-            if (l.startsWith("de")) { target = "de"; break; }
-          }
-        }
-        if (target !== current) {
-          let next;
-          if (target === "en") {
-            next = "/en" + (path === "/" ? "/" : path);
-          } else {
-            next = path.replace(/^\/en/, "") || "/";
-          }
-          location.replace(next + location.search + location.hash);
-        }
-      } catch (_) {}
-    </script>
-
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -100,8 +74,7 @@ const siteSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <meta name="theme-color" content="#17181b" />
-    <ClientRouter />
+    <meta name="theme-color" content="#131417" />
 
     <meta property="og:image" content={new URL("/og.png", site.url).href} />
     <meta property="og:image:width" content="1200" />
@@ -116,8 +89,32 @@ const siteSchema = {
   <body class="min-h-dvh">
     <slot />
 
+    <div
+      id="lang-hint"
+      hidden
+      lang={otherLang}
+      data-page-lang={lang}
+      class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-surface1 bg-base/95 px-4 py-3 text-[14px] text-subtext1 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0"
+    >
+      <span class="flex-1">{tOther("langhint.text")}</span>
+      <a
+        href={otherHref}
+        data-setlang={otherLang}
+        class="shrink-0 font-medium text-accent hover:text-white"
+      >
+        {tOther("langhint.cta")}
+      </a>
+      <button
+        type="button"
+        id="lang-hint-close"
+        aria-label={tOther("langhint.close")}
+        class="shrink-0 rounded-md p-1 text-overlay1 transition-colors hover:text-white"
+      >
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+
     <script>
-      /** @param {IntersectionObserverEntry[]} entries */
       function initReveal() {
         const reveals = document.querySelectorAll(".reveal");
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -141,14 +138,46 @@ const siteSchema = {
         reveals.forEach((el) => observer.observe(el));
       }
 
-      document.addEventListener("astro:page-load", initReveal);
+      initReveal();
+
+      function initLangHint() {
+        const hint = document.getElementById("lang-hint");
+        if (!hint) return;
+        const pageLang = hint.dataset.pageLang;
+        let stored = null;
+        try {
+          stored = localStorage.getItem("lang");
+        } catch {}
+        if (stored === "de" || stored === "en") return;
+
+        let preferred = null;
+        for (const l of navigator.languages || [navigator.language]) {
+          if (l.startsWith("de")) { preferred = "de"; break; }
+          if (l.startsWith("en")) { preferred = "en"; break; }
+        }
+        if (!preferred || preferred === pageLang) return;
+
+        hint.hidden = false;
+        document.getElementById("lang-hint-close")?.addEventListener("click", () => {
+          hint.hidden = true;
+          try {
+            localStorage.setItem("lang", pageLang ?? "de");
+          } catch {}
+        });
+      }
+
+      initLangHint();
     </script>
 
-    <script is:inline>
-      if (!window.__eggLogged) {
-        window.__eggLogged = true;
+    <script>
+      {
         console.log("%c willyw.dev ", "background:#3b82f6;color:#17181b;font-weight:700;padding:4px 10px;border-radius:6px;font-family:'Geist Mono',monospace;font-size:13px");
-        console.log("%cNeugierig im Code? Gut so — alles offen: https://github.com/willywdev", "color:#94e2d5;font-family:'Geist Mono',monospace;font-size:12px");
+        console.log(
+          document.documentElement.lang === "en"
+            ? "%cPoking around the code? Good. It's all open: https://github.com/willywdev/willyw.dev"
+            : "%cNeugierig im Code? Gut so, alles offen: https://github.com/willywdev/willyw.dev",
+          "color:#fb923c;font-family:'Geist Mono',monospace;font-size:12px",
+        );
       }
     </script>
   </body>

@@ -1,30 +1,35 @@
 ---
+import { Icon } from "astro-icon/components";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { ui } from "../i18n/ui.js";
 ---
 
-<BaseLayout title="404 — Wilhelm Werwein" description="Seite nicht gefunden — willyw.dev." noindex={true}>
+<BaseLayout title="404 · Wilhelm Werwein" description="Seite nicht gefunden." noindex={true}>
   <Nav />
   <main>
-    <section class="relative overflow-hidden px-6 pb-20 pt-[5.5rem] text-center sm:px-8">
-      <div class="glow" aria-hidden="true"></div>
-      <div class="relative mx-auto max-w-3xl">
-        <p class="mb-4 font-mono text-[13px] text-accent-2">// 404</p>
-        <p class="mb-4 font-extrabold leading-none tracking-tight text-white" style="font-size: clamp(80px, 18vw, 160px);" aria-hidden="true">
-          404
+    <section class="relative overflow-hidden px-6 pb-24 pt-[5.5rem] text-center sm:px-8">
+      <div class="topo" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto max-w-3xl">
+        <p class="mb-6 font-mono text-[13px] text-accent-warm">// 404</p>
+
+        <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-dashed border-accent-warm/60 text-accent-warm" aria-hidden="true">
+          <Icon name="lucide:map-pin-off" class="size-7" />
+        </div>
+
+        <p class="mb-5 font-mono text-[13px] text-overlay1" aria-hidden="true">
+          40°40′4″ N · 4°04′0″ W
         </p>
+
         <h1
-          id="nf-heading"
-          class="text-balance text-[clamp(24px,4vw,36px)] font-bold tracking-tight text-white"
+          class="text-balance text-[clamp(28px,5vw,44px)] font-bold tracking-tight text-white"
           data-en={ui.en["notfound.heading"]}
         >
           {ui.de["notfound.heading"]}
         </h1>
         <p
-          id="nf-text"
-          class="mx-auto mt-4 max-w-[48ch] text-[clamp(15px,1.5vw,17px)] text-subtext0"
+          class="mx-auto mt-4 max-w-[46ch] text-[clamp(15px,1.5vw,17px)] text-subtext0"
           data-en={ui.en["notfound.text"]}
         >
           {ui.de["notfound.text"]}
@@ -34,10 +39,10 @@ import { ui } from "../i18n/ui.js";
             id="nf-cta"
             href="/"
             data-en-href="/en/"
-            data-en={ui.en["notfound.cta"]}
             class="inline-flex items-center gap-2 rounded-[10px] bg-accent-strong px-5 py-3 text-[15px] font-medium text-white transition-colors hover:brightness-110"
           >
-            {ui.de["notfound.cta"]}
+            <Icon name="lucide:compass" class="size-[18px]" />
+            <span data-en={ui.en["notfound.cta"]}>{ui.de["notfound.cta"]}</span>
           </a>
         </div>
       </div>
@@ -46,44 +51,20 @@ import { ui } from "../i18n/ui.js";
   <Footer />
 </BaseLayout>
 
-<script is:inline>
+<script>
+  let stored = null;
   try {
-    var isEn = location.pathname.startsWith("/en/") || location.pathname === "/en";
-    var stored = localStorage.getItem("lang");
-    if (isEn || stored === "en") {
-      document.documentElement.lang = "en";
-      document.querySelectorAll("[data-en]").forEach(function(el) {
-        el.textContent = el.dataset.en;
-      });
-      var cta = document.getElementById("nf-cta");
-      if (cta && cta.dataset.enHref) cta.href = cta.dataset.enHref;
-    }
-  } catch (_) {}
+    stored = localStorage.getItem("lang");
+  } catch {}
+  const path = location.pathname;
+  const isEn = path === "/en" || path.startsWith("/en/");
+  const browserEn = !stored && (navigator.languages || [navigator.language]).find((l) => /^(de|en)/.test(l))?.startsWith("en");
+  if (isEn || stored === "en" || browserEn) {
+    document.documentElement.lang = "en";
+    document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
+      el.textContent = el.dataset.en ?? el.textContent;
+    });
+    const cta = document.getElementById("nf-cta");
+    if (cta instanceof HTMLAnchorElement && cta.dataset.enHref) cta.href = cta.dataset.enHref;
+  }
 </script>
-
-<style>
-  .glow {
-    position: absolute;
-    top: -34%;
-    left: 50%;
-    width: 760px;
-    height: 560px;
-    max-width: 120vw;
-    transform: translateX(-50%) translateZ(0);
-    will-change: transform;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.3;
-    background:
-      radial-gradient(circle at 50% 50%, var(--color-mauve), transparent 60%),
-      radial-gradient(circle at 32% 60%, var(--color-teal), transparent 55%);
-  }
-
-  @media (max-width: 640px) {
-    .glow {
-      width: 460px;
-      height: 380px;
-      filter: blur(48px);
-    }
-  }
-</style>
