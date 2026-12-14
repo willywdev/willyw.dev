@@ -31,7 +31,7 @@ export const projects = [
       de: "Kleine Alltagswerkzeuge für Entwickler und alle, die mit Daten arbeiten: Generatoren, Encoder, Konverter, Rechner und zwei Kartenwerkzeuge. Alles läuft im Browser, ohne Backend, ohne Konto, ohne Tracking.",
       en: "Small everyday tools for developers and anyone who works with data: generators, encoders, converters, calculators and two map tools. Everything runs in the browser, with no backend, no account and no tracking.",
     },
-    href: "https://willywdev.github.io/werkbank/",
+    href: "https://werkbank.willyw.dev/",
     tags: ["Nuxt", "Vue", "TypeScript", "Leaflet"],
   },
   {
