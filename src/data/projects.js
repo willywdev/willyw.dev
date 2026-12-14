@@ -9,14 +9,23 @@
  * @property {string[]} tags
  */
 
+// Toolzahl kommt beim Build aus der werkbank-Registry, sonst gilt der letzte bekannte Stand
+let werkbankTools = 36;
+try {
+  const res = await fetch("https://raw.githubusercontent.com/willywdev/werkbank/main/app/tools/registry.ts", {
+    signal: AbortSignal.timeout(5000),
+  });
+  if (res.ok) werkbankTools = (await res.text()).match(/^\s+code: '/gm)?.length || werkbankTools;
+} catch {}
+
 /** @type {Project[]} */
 export const projects = [
   {
     id: "werkbank",
     title: { de: "werkbank", en: "werkbank" },
     meta: {
-      de: "Open Source · 21 Werkzeuge · läuft im Browser",
-      en: "Open source · 21 tools · runs in the browser",
+      de: `Open Source · ${werkbankTools} Werkzeuge · läuft im Browser`,
+      en: `Open source · ${werkbankTools} tools · runs in the browser`,
     },
     description: {
       de: "Kleine Alltagswerkzeuge für Entwickler und alle, die mit Daten arbeiten: Generatoren, Encoder, Konverter, Rechner und zwei Kartenwerkzeuge. Alles läuft im Browser, ohne Backend, ohne Konto, ohne Tracking.",
