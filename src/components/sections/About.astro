@@ -31,10 +31,10 @@ const meta = [
       <p>{t("about.body.1")}</p>
       <p class="mt-5">{t("about.body.2")}</p>
 
-      <dl class="mt-10 grid grid-cols-2 overflow-hidden rounded-[4px] border border-line2 text-ink sm:grid-cols-3">
+      <dl class="mt-10 flex flex-wrap overflow-hidden rounded-[4px] border border-line2 text-ink">
         {
           meta.map((item) => (
-            <div class="-ml-px -mt-px border-l border-t border-line2 px-3 py-3.5 sm:px-4">
+            <div class="-ml-px -mt-px grow basis-[140px] border-l border-t border-line2 px-3 py-3.5 sm:basis-[180px] sm:px-4">
               <dt class="font-mono text-[11px] text-muted">{item.key}</dt>
               <dd class="mt-1 text-[14px] leading-snug break-words hyphens-auto">{item.value}</dd>
             </div>
