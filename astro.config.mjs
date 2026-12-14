@@ -49,6 +49,7 @@ export default defineConfig({
     icon(),
     sitemap({
       filter: (page) => !/\/downloads\/?$/.test(new URL(page).pathname),
+      i18n: { defaultLocale: "de", locales: { de: "de", en: "en" } },
     }),
     vercelSecurityHeaders(),
   ],
