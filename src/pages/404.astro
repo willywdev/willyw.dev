@@ -12,24 +12,24 @@ import { ui } from "../i18n/ui.js";
     <section class="relative overflow-hidden px-6 pb-24 pt-[5.5rem] text-center sm:px-8">
       <div class="topo" aria-hidden="true"></div>
       <div class="relative z-10 mx-auto max-w-3xl">
-        <p class="mb-6 font-mono text-[13px] text-accent-warm">// 404</p>
+        <p class="mb-6 font-mono text-[13px] text-accent">404</p>
 
-        <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-dashed border-accent-warm/60 text-accent-warm" aria-hidden="true">
+        <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-dashed border-accent/60 text-accent" aria-hidden="true">
           <Icon name="lucide:map-pin-off" class="size-7" />
         </div>
 
-        <p class="mb-5 font-mono text-[13px] text-overlay1" aria-hidden="true">
+        <p class="mb-5 font-mono text-[13px] text-muted" aria-hidden="true">
           40°40′4″ N · 4°04′0″ W
         </p>
 
         <h1
-          class="text-balance text-[clamp(28px,5vw,44px)] font-bold tracking-tight text-white"
+          class="text-balance text-[clamp(28px,5vw,44px)] font-medium tracking-[-0.02em] text-ink"
           data-en={ui.en["notfound.heading"]}
         >
           {ui.de["notfound.heading"]}
         </h1>
         <p
-          class="mx-auto mt-4 max-w-[46ch] text-[clamp(15px,1.5vw,17px)] text-subtext0"
+          class="mx-auto mt-4 max-w-[46ch] text-[clamp(15px,1.5vw,17px)] text-ink2"
           data-en={ui.en["notfound.text"]}
         >
           {ui.de["notfound.text"]}
@@ -39,9 +39,9 @@ import { ui } from "../i18n/ui.js";
             id="nf-cta"
             href="/"
             data-en-href="/en/"
-            class="inline-flex items-center gap-2 rounded-[10px] bg-accent-strong px-5 py-3 text-[15px] font-medium text-white transition-colors hover:brightness-110"
+            class="btn btn-primary"
           >
-            <Icon name="lucide:compass" class="size-[18px]" />
+            <Icon name="lucide:compass" class="size-4" />
             <span data-en={ui.en["notfound.cta"]}>{ui.de["notfound.cta"]}</span>
           </a>
         </div>

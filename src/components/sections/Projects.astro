@@ -2,148 +2,479 @@
 import { Icon } from "astro-icon/components";
 import SectionLabel from "../SectionLabel.astro";
 import { projects } from "../../data/projects.js";
+import relief from "../../data/maps/masterportal.json";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils.js";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const single = projects.length === 1;
-const hostOf = (href) => {
-  try {
-    return new URL(href).host.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
+
+const hostOf = (/** @type {string} */ href) => {
+  const url = new URL(href);
+  return (url.host + url.pathname).replace(/^www\./, "").replace(/\/$/, "");
 };
+
+// werkbank: die Kürzel der Werkzeuge, wie sie dort auf den Keycaps stehen
+const keycaps = ["PWD", "UID", "SHA", "B64", "%20", "JWT", "{ }", "/.*/", "+/-", "#", "* * *", "Aa", "UNIX", "CAL", "m/s", "%", "QR", "LAT", "EPSG", "IMG", "CSV"];
+
+// Leiterbahnen, die beim Hover aus der werkbank-Kachel herauslaufen: [Position, Breite, Höhe, Pfade mit Endpunkt]
+const traces = [
+  ["trace-right", 104, 200, [["M0 24 H40 L60 44 H100", [100, 44]], ["M0 112 H28 L48 132 V184 H96", [96, 184]]]],
+  ["trace-top", 240, 56, [["M24 56 V32 L44 12 H150", [150, 12]], ["M132 56 V40 H232", [232, 40]]]],
+  ["trace-left", 104, 120, [["M104 16 H60 L40 36 V108", [40, 108]], ["M104 80 H8", [8, 80]]]],
+  ["trace-bottom", 260, 48, [["M32 0 V20 L52 40 H200", [200, 40]], ["M160 0 V24 H252", [252, 24]]]],
+];
+
+// Masterportal: unregelmäßige Höhenlinien-Ringe, die beim Hover aus der Kachel herauswandern
+const rings = Array.from({ length: 5 }, (_, k) => {
+  const R = 150 + k * 46;
+  const pts = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2;
+    const r = R * (1 + 0.07 * Math.sin(3 * a + k) + 0.04 * Math.sin(5 * a + 2 * k));
+    return `${(Math.cos(a) * r * 1.45).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+  });
+  return "M" + pts.join(" L") + " Z";
+});
+
+const layers = [
+  { name: { de: "Stadtteile", en: "Districts" }, on: true },
+  { name: { de: "Radverkehrsnetz", en: "Cycle network" }, on: true },
+  { name: { de: "Bebauungspläne", en: "Zoning plans" }, on: false },
+  { name: { de: "Luftbild 2025", en: "Aerial 2025" }, on: false },
+  { name: { de: "Haltestellen", en: "Stops" }, on: true },
+];
+const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
 ---
 
-<section id="projekte" class="reveal border-t border-surface0/40 py-15 bg-mantle">
-  <svg width="0" height="0" aria-hidden="true" class="absolute">
-    <defs>
-      <linearGradient id="cardWarm" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fdba74" />
-        <stop offset="100%" stop-color="#fb923c" />
-      </linearGradient>
-      <linearGradient id="cardBlue" x1="1" y1="1" x2="0" y2="0">
-        <stop offset="0%" stop-color="#60a5fa" />
-        <stop offset="100%" stop-color="#2563eb" />
-      </linearGradient>
-    </defs>
-  </svg>
-  <div class="mx-auto max-w-5xl px-6 sm:px-8">
+<section id="projekte" class="reveal border-t border-line">
+  <div class="mx-auto max-w-[1200px] px-6 pb-24 pt-20 sm:px-10 md:pb-32 md:pt-24">
     <SectionLabel num="03" text={t("projects.label")} />
-    <h2 class="mb-5 text-[30px] font-bold tracking-tight text-white">
+    <h2 class="mb-12 text-[30px] font-medium leading-[1.15] tracking-[-0.02em] md:mb-16 md:text-[36px]">
       {t("projects.heading")}
     </h2>
 
-    <ul class:list={["grid gap-[18px]", !single && "sm:grid-cols-2"]}>
-      {
-        projects.map((project) => {
-          const isPlaceholder = project.href === "#";
-          return (
-            <li>
-              {isPlaceholder ? (
-                <div class="block h-full rounded-2xl border border-dashed border-surface0 bg-mantle p-[22px] opacity-60">
-                  <div class="mb-3.5 flex items-center justify-between">
-                    <span class="grid size-[42px] place-items-center rounded-[10px] bg-surface0/40 text-overlay1">
-                      <Icon name={project.icon} class="size-[22px]" />
+    <ul class="flex flex-col gap-10 md:gap-24">
+      {projects.map((project, index) => {
+        const flip = index % 2 === 1;
+        return (
+          <li class:list={["proj", `proj-${project.id}`]}>
+            {project.id === "masterportal" && (
+              <svg class="rings" viewBox="-560 -380 1120 760" aria-hidden="true">
+                {rings.map((d) => <path d={d} />)}
+              </svg>
+            )}
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={["card", flip && "flip"]}
+            >
+              {project.id === "werkbank" &&
+                traces.map(([pos, w, h, paths]) => (
+                  <svg class:list={["trace", pos]} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+                    {paths.map(([d, [x, y]], k) => (
+                      <>
+                        <path class="trace-base" d={d} />
+                        <path class:list={["trace-pulse", k && "trace-pulse-late"]} d={d} />
+                        <circle cx={x} cy={y} r="3" />
+                      </>
+                    ))}
+                  </svg>
+                ))}
+
+              <div class="flex flex-col p-7 sm:p-10">
+                <p class="font-mono text-[12px] text-muted">{project.meta[lang]}</p>
+                <h3 class="mt-3 text-[26px] font-medium tracking-[-0.015em] sm:text-[28px]">{project.title[lang]}</h3>
+                <p class="mt-3 text-[16px] leading-relaxed text-ink2">{project.description[lang]}</p>
+                <p class="mt-6 font-mono text-[12px] text-ink2">{project.tags.join(" · ")}</p>
+                <span class="link mt-auto flex items-center gap-1.5 pt-8 text-[14px] font-medium transition-colors">
+                  {hostOf(project.href)}
+                  <Icon name="lucide:arrow-up-right" class="size-4" />
+                </span>
+              </div>
+
+              {project.id === "werkbank" && (
+                <div class="preview flex flex-col gap-5 bg-[#0b0d14] p-5 sm:p-7" aria-hidden="true">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-[14px] font-semibold text-[#eef0f5]">werkbank</span>
+                    <span class="ml-auto flex h-9 min-w-0 flex-[0_1_240px] items-center gap-2 rounded-md border border-[#eef0f5]/15 bg-[#11141c] px-3 text-[13px] text-[#7a8296]">
+                      <Icon name="lucide:search" class="size-3.5 shrink-0" />
+                      <span class="truncate">Search tools</span>
+                      <span class="ml-auto rounded border border-[#eef0f5]/20 px-1.5 font-mono text-[11px]">/</span>
                     </span>
                   </div>
-                  <h3 class="text-[19px] font-semibold tracking-tight text-white">
-                    {project.title[lang]}
-                  </h3>
-                  <p class="mt-1.5 text-[14.5px] text-subtext1">
-                    {project.description[lang]}
-                  </p>
-                  <div class="mt-4 flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span class="rounded-md border border-surface0 bg-bg px-2 py-0.5 font-mono text-[11.5px] text-subtext0">
-                        {tag}
+                  <div class="grid grid-cols-4 gap-2.5 sm:grid-cols-7">
+                    {keycaps.map((code) => (
+                      <span class="keycap font-mono">{code}</span>
+                    ))}
+                  </div>
+                  <p class="mt-auto font-mono text-[11px] text-[#7a8296]">{t("projects.werkbank.privacy")}</p>
+                </div>
+              )}
+
+              {project.id === "masterportal" && (
+                <div class="preview relative min-h-[300px] bg-bg sm:min-h-[360px]" aria-hidden="true">
+                  <svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 size-full">
+                    {relief.map((c) => (
+                      <path pathLength="1" d={c.d} class:list={["contour", c.index && "contour-index"]} />
+                    ))}
+                    <path class="water" d="M-10 250 C 90 260 150 330 250 320 S 420 260 520 300 S 650 360 730 330" />
+                    <path pathLength="1" class="bike" d="M30 300 C 120 280 180 210 260 200 S 380 150 470 160 S 620 110 700 70" />
+                    <path pathLength="1" class="bike bike-2" d="M210 360 C 240 300 300 270 330 210 S 400 120 430 20" />
+                    {stops.map(([x, y]) => <circle cx={x} cy={y} r="5" class="stop" />)}
+                    <circle cx="260" cy="200" r="14" class="ping" />
+                    <circle cx="260" cy="200" r="14" class="ping ping-2" />
+                  </svg>
+                  <div class="absolute left-4 top-4 flex w-[180px] flex-col gap-2 rounded-md border border-line2 bg-sheet p-3 shadow-[0_8px_24px_rgb(0_0_0/0.5)] sm:left-5 sm:top-5">
+                    <p class="mb-1 text-[12px] font-medium">{lang === "en" ? "Topics" : "Themen"}</p>
+                    {layers.map((layer) => (
+                      <span class:list={["flex items-center gap-2 text-[12px]", layer.on ? "text-ink" : "text-ink2"]}>
+                        <span class:list={["grid size-3.5 shrink-0 place-items-center rounded-[3px]", layer.on ? "bg-ink" : "border-[1.5px] border-line2"]}>
+                          {layer.on && <Icon name="lucide:check" class="size-2.5 text-sheet" />}
+                        </span>
+                        {layer.name[lang]}
                       </span>
                     ))}
+                  </div>
+                  <div class="absolute bottom-4 right-4 flex flex-col overflow-hidden rounded-md border border-line2 bg-sheet text-[16px] sm:bottom-5 sm:right-5">
+                    <span class="grid size-8 place-items-center">+</span>
+                    <span class="grid size-8 place-items-center border-t border-line2">−</span>
+                  </div>
+                  <p class="absolute bottom-6 right-16 m-0 rotate-3 whitespace-pre-line text-right font-hand text-[21px] font-medium leading-[1.1] text-ink2 sm:bottom-7 sm:right-[68px] sm:text-[24px]">
+                    {t("projects.note.masterportal")}
+                  </p>
+                  <div class="absolute bottom-4 left-4 flex items-end gap-2 font-mono text-[10px] text-ink2 sm:bottom-5 sm:left-5">
+                    <span class="scale block h-1.5 w-20 border border-t-0 border-ink2"></span>500 m
                   </div>
                 </div>
-              ) : (
-                <a
-                  href={project.href}
-                  target={project.href.startsWith("http") ? "_blank" : undefined}
-                  rel={project.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  class:list={[
-                    "project-card group relative isolate block h-full overflow-hidden rounded-2xl border border-surface0 bg-mantle transition-all duration-200 hover:-translate-y-1 hover:border-accent-warm",
-                    single ? "p-7 sm:p-9" : "p-[22px]",
-                  ]}
-                >
-                  <svg
-                    class="card-waves"
-                    viewBox="0 0 400 280"
-                    preserveAspectRatio="xMidYMid slice"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M0,0 L400,0 L400,90 C330,70 300,150 220,130 C150,115 90,170 0,150 Z"
-                      fill="url(#cardWarm)"
-                    />
-                    <path
-                      d="M400,120 L400,280 L0,280 L0,210 C80,230 140,180 220,200 C300,220 350,160 400,120 Z"
-                      fill="url(#cardBlue)"
-                    />
-                  </svg>
-                  <div class="mb-3.5 flex items-center justify-between">
-                    <span class="grid size-[42px] place-items-center rounded-[10px] bg-accent-warm/12 text-accent-warm">
-                      <Icon name={project.icon} class="size-[22px]" />
-                    </span>
-                    <Icon
-                      name="lucide:arrow-up-right"
-                      class="size-5 text-overlay1 transition-colors group-hover:text-accent-warm"
-                    />
-                  </div>
-                  <h3 class:list={["font-semibold tracking-tight text-white", single ? "text-[24px]" : "text-[19px]"]}>
-                    {project.title[lang]}
-                  </h3>
-                  <p class:list={["mt-1.5 max-w-[62ch] text-subtext1", single ? "text-[16px] leading-relaxed" : "text-[14.5px]"]}>
-                    {project.description[lang]}
-                  </p>
-                  <div class="mt-5 flex flex-wrap items-center gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span class="rounded-md border border-surface0 bg-bg px-2 py-0.5 font-mono text-[11.5px] text-subtext0">
-                        {tag}
-                      </span>
-                    ))}
-                    {single && hostOf(project.href) && (
-                      <span class="ml-auto font-mono text-[12.5px] text-overlay1 transition-colors group-hover:text-accent-warm">
-                        {hostOf(project.href)}
-                      </span>
-                    )}
-                  </div>
-                </a>
               )}
-            </li>
-          );
-        })
-      }
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </div>
 </section>
 
 <style>
-  .card-waves {
+  .proj {
+    position: relative;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    border: 1px solid var(--color-line2);
+    border-radius: 8px;
+    background: var(--color-sheet);
+    transition: border-color 0.2s var(--ease-out);
+  }
+  .preview {
+    overflow: hidden;
+    border-top: 1px solid var(--color-line2);
+    border-radius: 0 0 7px 7px;
+  }
+  @media (min-width: 860px) {
+    .card {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .card.flip {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .card .preview {
+      border-top: 0;
+      border-left: 1px solid var(--color-line2);
+      border-radius: 0 7px 7px 0;
+    }
+    .card.flip .preview {
+      order: -1;
+      border-left: 0;
+      border-right: 1px solid var(--color-line2);
+      border-radius: 7px 0 0 7px;
+    }
+  }
+  .card:hover .link {
+    color: var(--color-accent);
+  }
+
+  /* werkbank: Leiterbahnen mit Lichtimpulsen, Keycaps leuchten nacheinander auf */
+  .proj-werkbank .card:hover {
+    border-color: color-mix(in oklab, var(--color-signal) 55%, transparent);
+  }
+  .proj-werkbank .card:hover .link {
+    color: var(--color-signal);
+  }
+  .trace {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    opacity: 0.18;
-    filter: blur(13px);
-    transform: scale(1.12);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+    overflow: visible;
     pointer-events: none;
-    transition: opacity 0.3s;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out);
   }
-  .project-card:hover .card-waves {
-    opacity: 0.26;
+  .trace-base {
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-signal) 28%, transparent);
+    stroke-width: 1.2;
   }
-  .project-card:hover {
-    box-shadow: 0 18px 50px -22px color-mix(in oklab, var(--color-accent-warm) 55%, transparent);
+  .trace-pulse {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 14 260;
+    stroke-dashoffset: 274;
+  }
+  .trace circle {
+    fill: #0b0d14;
+    stroke: var(--color-signal);
+    stroke-width: 1.4;
+  }
+  .card:hover .trace {
+    opacity: 1;
+  }
+  .card:hover .trace-pulse {
+    animation: pulse-run 1.6s linear infinite;
+  }
+  .card:hover .trace-pulse-late {
+    animation-delay: 0.4s;
+  }
+  .trace-right {
+    right: -104px;
+    top: 48px;
+  }
+  .trace-top {
+    top: -56px;
+    left: 56%;
+  }
+  .trace-left {
+    left: -104px;
+    top: 58%;
+  }
+  .trace-bottom {
+    bottom: -48px;
+    left: 22%;
+  }
+  .keycap {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border: 1px solid rgb(238 240 245 / 0.2);
+    border-radius: 6px;
+    background: #1a1e28;
+    box-shadow: 3px 3px 0 #000;
+    color: #a3a9b8;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .card:hover .keycap {
+    animation: keycap-blink 2.4s var(--ease-out) infinite;
+  }
+  /* Zeile für Zeile versetzt, damit das Aufleuchten über die Tasten wandert */
+  .card:hover .keycap:nth-child(7n + 2) {
+    animation-delay: 0.11s;
+  }
+  .card:hover .keycap:nth-child(7n + 3) {
+    animation-delay: 0.22s;
+  }
+  .card:hover .keycap:nth-child(7n + 4) {
+    animation-delay: 0.33s;
+  }
+  .card:hover .keycap:nth-child(7n + 5) {
+    animation-delay: 0.44s;
+  }
+  .card:hover .keycap:nth-child(7n + 6) {
+    animation-delay: 0.55s;
+  }
+  .card:hover .keycap:nth-child(7n + 7) {
+    animation-delay: 0.66s;
+  }
+  @keyframes pulse-run {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes keycap-blink {
+    0%,
+    35%,
+    100% {
+      color: #a3a9b8;
+      border-color: rgb(238 240 245 / 0.2);
+    }
+    12% {
+      color: var(--color-signal);
+      border-color: var(--color-signal);
+    }
+  }
+
+  /* Masterportal: Höhenlinien zeichnen sich neu, Ringe wandern aus der Kachel, Ortungs-Ping */
+  .proj-masterportal .card:hover {
+    border-color: var(--color-cidx);
+  }
+  .rings {
+    position: absolute;
+    left: 29%;
+    top: 50%;
+    width: 1120px;
+    height: 760px;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rings path {
+    fill: none;
+    stroke: var(--color-cidx);
+    stroke-width: 1.2;
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  .proj:hover .rings path {
+    animation: ring-out 3.2s var(--ease-out) infinite;
+  }
+  .proj:hover .rings path:nth-child(2) {
+    animation-delay: 0.45s;
+  }
+  .proj:hover .rings path:nth-child(3) {
+    animation-delay: 0.90s;
+  }
+  .proj:hover .rings path:nth-child(4) {
+    animation-delay: 1.35s;
+  }
+  .proj:hover .rings path:nth-child(5) {
+    animation-delay: 1.80s;
+  }
+  @keyframes ring-out {
+    0% {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    25% {
+      opacity: 0.7;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+  .contour {
+    fill: none;
+    stroke: var(--color-contour);
+    stroke-width: 0.9;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .contour-index {
+    stroke: var(--color-cidx);
+    stroke-width: 1.3;
+  }
+  .card:hover .contour {
+    stroke: var(--color-cidx);
+    animation: draw 1.4s var(--ease-out) both;
+  }
+  .card:hover .contour:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .card:hover .contour:nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .card:hover .contour:nth-child(4) {
+    animation-delay: 0.21s;
+  }
+  .card:hover .contour:nth-child(5) {
+    animation-delay: 0.28s;
+  }
+  .card:hover .contour:nth-child(6) {
+    animation-delay: 0.35s;
+  }
+  .card:hover .contour:nth-child(7) {
+    animation-delay: 0.42s;
+  }
+  .card:hover .contour:nth-child(8) {
+    animation-delay: 0.49s;
+  }
+  .card:hover .contour:nth-child(9) {
+    animation-delay: 0.56s;
+  }
+  .card:hover .contour:nth-child(10) {
+    animation-delay: 0.63s;
+  }
+  .card:hover .contour:nth-child(11) {
+    animation-delay: 0.70s;
+  }
+  .card:hover .contour:nth-child(12) {
+    animation-delay: 0.77s;
+  }
+  .water {
+    fill: none;
+    stroke: var(--color-water);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .bike {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+  .bike-2 {
+    opacity: 0.55;
+  }
+  .card:hover .bike {
+    animation: draw 1.2s var(--ease-out) 0.5s both;
+  }
+  .stop {
+    fill: var(--color-sheet);
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+  .ping {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .card:hover .ping {
+    animation: ping 1.8s var(--ease-out) 0.9s infinite;
+  }
+  .card:hover .ping-2 {
+    animation-delay: 1.8s;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ping {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.3);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+  .scale {
+    background: linear-gradient(90deg, var(--color-ink2) 50%, transparent 50%);
+  }
+
+  /* Auf Touch-Geräten und schmalen Bildschirmen bleiben die Effekte innerhalb der Kachel */
+  @media (max-width: 859px) {
+    .trace,
+    .rings {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover *,
+    .proj:hover .rings path {
+      animation: none !important;
+    }
   }
 </style>

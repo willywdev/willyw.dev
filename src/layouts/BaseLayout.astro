@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+import "@fontsource/caveat/latin-500.css";
 import "../styles/global.css";
 import { site } from "../data/site.js";
 import { getLangFromUrl, useTranslations, getAlternatePath } from "../i18n/utils.js";
@@ -74,7 +75,7 @@ const siteSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <meta name="theme-color" content="#131417" />
+    <meta name="theme-color" content="#0f1114" />
 
     <meta property="og:image" content={new URL("/og.png", site.url).href} />
     <meta property="og:image:width" content="1200" />
@@ -94,13 +95,13 @@ const siteSchema = {
       hidden
       lang={otherLang}
       data-page-lang={lang}
-      class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-surface1 bg-base/95 px-4 py-3 text-[14px] text-subtext1 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0"
+      class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-lg border border-line2 bg-raised px-4 py-3 text-[14px] text-ink2 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.8)] sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0"
     >
       <span class="flex-1">{tOther("langhint.text")}</span>
       <a
         href={otherHref}
         data-setlang={otherLang}
-        class="shrink-0 font-medium text-accent hover:text-white"
+        class="shrink-0 font-medium text-accent hover:text-ink"
       >
         {tOther("langhint.cta")}
       </a>
@@ -108,7 +109,7 @@ const siteSchema = {
         type="button"
         id="lang-hint-close"
         aria-label={tOther("langhint.close")}
-        class="shrink-0 rounded-md p-1 text-overlay1 transition-colors hover:text-white"
+        class="-m-2 shrink-0 rounded-md p-2.5 text-muted transition-colors hover:text-ink"
       >
         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
@@ -171,12 +172,12 @@ const siteSchema = {
 
     <script>
       {
-        console.log("%c willyw.dev ", "background:#3b82f6;color:#17181b;font-weight:700;padding:4px 10px;border-radius:6px;font-family:'Geist Mono',monospace;font-size:13px");
+        console.log("%c willyw.dev ", "background:#f2a93b;color:#0f1114;font-weight:700;padding:4px 10px;border-radius:6px;font-family:'Geist Mono',monospace;font-size:13px");
         console.log(
           document.documentElement.lang === "en"
             ? "%cPoking around the code? Good. It's all open: https://github.com/willywdev/willyw.dev"
             : "%cNeugierig im Code? Gut so, alles offen: https://github.com/willywdev/willyw.dev",
-          "color:#fb923c;font-family:'Geist Mono',monospace;font-size:12px",
+          "color:#f2a93b;font-family:'Geist Mono',monospace;font-size:12px",
         );
       }
     </script>
