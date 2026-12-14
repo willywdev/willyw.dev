@@ -16,12 +16,12 @@ const hostOf = (/** @type {string} */ href) => {
 // werkbank: die Kürzel der Werkzeuge, wie sie dort auf den Keycaps stehen
 const keycaps = ["PWD", "UID", "SHA", "B64", "%20", "JWT", "{ }", "/.*/", "+/-", "#", "* * *", "Aa", "UNIX", "CAL", "m/s", "%", "QR", "LAT", "EPSG", "IMG", "CSV"];
 
-// Leiterbahnen, die beim Hover aus der werkbank-Kachel herauslaufen: [Position, Breite, Höhe, Pfade mit Endpunkt]
+// Leiterbahnen, die beim Hover aus der werkbank-Kachel herauswachsen: [Seite, Breite, Höhe, Pfade mit Endpunkt]
 const traces = [
-  ["trace-right", 104, 200, [["M0 24 H40 L60 44 H100", [100, 44]], ["M0 112 H28 L48 132 V184 H96", [96, 184]]]],
-  ["trace-top", 240, 56, [["M24 56 V32 L44 12 H150", [150, 12]], ["M132 56 V40 H232", [232, 40]]]],
-  ["trace-left", 104, 120, [["M104 16 H60 L40 36 V108", [40, 108]], ["M104 80 H8", [8, 80]]]],
-  ["trace-bottom", 260, 48, [["M32 0 V20 L52 40 H200", [200, 40]], ["M160 0 V24 H252", [252, 24]]]],
+  ["trace-right", 150, 230, [["M0 28 H48 L68 8 H140", [140, 8]], ["M0 44 H60 L80 64 H148", [148, 64]], ["M0 128 H34 L54 148 V216 H118", [118, 216]], ["M0 144 H18 L34 160 V222", [34, 222]]]],
+  ["trace-top", 300, 72, [["M24 72 V42 L48 18 H178", [178, 18]], ["M40 72 V54 L54 40 H104", [104, 40]], ["M196 72 V50 H292", [292, 50]]]],
+  ["trace-left", 150, 160, [["M150 18 H92 L72 38 V148", [72, 148]], ["M150 34 H104 L86 52 H10", [10, 52]], ["M150 104 H40", [40, 104]]]],
+  ["trace-bottom", 360, 68, [["M30 0 V26 L54 50 H214", [214, 50]], ["M46 0 V14 L62 30 H124", [124, 30]], ["M254 0 V38 H352", [352, 38]]]],
 ];
 
 // Masterportal: unregelmäßige Höhenlinien-Ringe, die beim Hover aus der Kachel herauswandern
@@ -45,7 +45,7 @@ const layers = [
 const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
 ---
 
-<section id="projekte" class="reveal border-t border-line">
+<section id="projekte" class="reveal overflow-x-clip border-t border-line">
   <div class="mx-auto max-w-[1200px] px-6 pb-24 pt-20 sm:px-10 md:pb-32 md:pt-24">
     <SectionLabel num="03" text={t("projects.label")} />
     <h2 class="mb-12 text-[30px] font-medium leading-[1.15] tracking-[-0.02em] md:mb-16 md:text-[36px]">
@@ -73,9 +73,9 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
                   <svg class:list={["trace", pos]} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
                     {paths.map(([d, [x, y]], k) => (
                       <>
-                        <path class="trace-base" d={d} />
-                        <path class:list={["trace-pulse", k && "trace-pulse-late"]} d={d} />
-                        <circle cx={x} cy={y} r="3" />
+                        <path class="trace-base" pathLength="1" d={d} />
+                        <path class:list={["trace-pulse", `pulse-${k}`]} pathLength="1" d={d} />
+                        <circle class="pad" cx={x} cy={y} r="3.5" />
                       </>
                     ))}
                   </svg>
@@ -93,7 +93,8 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
               </div>
 
               {project.id === "werkbank" && (
-                <div class="preview flex flex-col gap-5 bg-[#0b0d14] p-5 sm:p-7" aria-hidden="true">
+                <div class="preview relative flex flex-col gap-5 bg-[#0b0d14] p-5 sm:p-7" aria-hidden="true">
+                  <span class="scan"></span>
                   <div class="flex items-center gap-3">
                     <span class="font-mono text-[14px] font-semibold text-[#eef0f5]">werkbank</span>
                     <span class="ml-auto flex h-9 min-w-0 flex-[0_1_240px] items-center gap-2 rounded-md border border-[#eef0f5]/15 bg-[#11141c] px-3 text-[13px] text-[#7a8296]">
@@ -103,8 +104,8 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
                     </span>
                   </div>
                   <div class="grid grid-cols-4 gap-2.5 sm:grid-cols-7">
-                    {keycaps.map((code) => (
-                      <span class="keycap font-mono">{code}</span>
+                    {keycaps.map((code, i) => (
+                      <span class:list={["keycap font-mono", `wave-${(i % 7) + Math.floor(i / 7)}`]}>{code}</span>
                     ))}
                   </div>
                   <p class="mt-auto font-mono text-[11px] text-[#7a8296]">{t("projects.werkbank.privacy")}</p>
@@ -196,9 +197,15 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     color: var(--color-accent);
   }
 
-  /* werkbank: Leiterbahnen mit Lichtimpulsen, Keycaps leuchten nacheinander auf */
+  /* werkbank: Leiterbahnen wachsen aus der Kachel, Lichtimpulse laufen darüber, die Tasten flackern als Welle */
+  .proj-werkbank .card {
+    transition:
+      border-color 0.2s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
   .proj-werkbank .card:hover {
-    border-color: color-mix(in oklab, var(--color-signal) 55%, transparent);
+    border-color: color-mix(in oklab, var(--color-signal) 60%, transparent);
+    box-shadow: 0 0 48px -12px color-mix(in oklab, var(--color-signal) 40%, transparent);
   }
   .proj-werkbank .card:hover .link {
     color: var(--color-signal);
@@ -207,51 +214,89 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     position: absolute;
     overflow: visible;
     pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s var(--ease-out);
   }
   .trace-base {
     fill: none;
-    stroke: color-mix(in oklab, var(--color-signal) 28%, transparent);
+    stroke: color-mix(in oklab, var(--color-signal) 40%, transparent);
     stroke-width: 1.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.35s var(--ease-out);
+  }
+  .card:hover .trace-base {
+    stroke-dashoffset: 0;
   }
   .trace-pulse {
     fill: none;
     stroke: var(--color-signal);
-    stroke-width: 1.6;
+    stroke-width: 2;
     stroke-linecap: round;
-    stroke-dasharray: 14 260;
-    stroke-dashoffset: 274;
-  }
-  .trace circle {
-    fill: #0b0d14;
-    stroke: var(--color-signal);
-    stroke-width: 1.4;
-  }
-  .card:hover .trace {
-    opacity: 1;
+    stroke-dasharray: 0.16 1.2;
+    stroke-dashoffset: 0.16;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px var(--color-signal));
   }
   .card:hover .trace-pulse {
-    animation: pulse-run 1.6s linear infinite;
+    animation: pulse-run 1.3s linear 0.25s infinite;
   }
-  .card:hover .trace-pulse-late {
-    animation-delay: 0.4s;
+  .card:hover .pulse-1 {
+    animation-delay: 0.6s;
+  }
+  .card:hover .pulse-2 {
+    animation-delay: 0.45s;
+  }
+  .card:hover .pulse-3 {
+    animation-delay: 0.85s;
+  }
+  .pad {
+    fill: #0b0d14;
+    stroke: var(--color-signal);
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+    transition:
+      opacity 0.2s var(--ease-out),
+      transform 0.2s var(--ease-out);
+  }
+  .card:hover .pad {
+    opacity: 1;
+    transform: scale(1);
+    transition-delay: 0.3s;
+    animation: pad-blink 1.3s linear 0.6s infinite;
   }
   .trace-right {
-    right: -104px;
-    top: 48px;
+    right: -150px;
+    top: 36px;
   }
   .trace-top {
-    top: -56px;
-    left: 56%;
+    top: -72px;
+    left: 52%;
   }
   .trace-left {
-    left: -104px;
-    top: 58%;
+    left: -150px;
+    top: 46%;
   }
   .trace-bottom {
-    bottom: -48px;
-    left: 22%;
+    bottom: -68px;
+    left: 14%;
+  }
+  /* Scanlinie: ein Band so hoch wie die Vorschau, die Linie sitzt an seiner Unterkante */
+  .scan {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 80%,
+      color-mix(in oklab, var(--color-signal) 12%, transparent) 99%,
+      var(--color-signal) 99.5%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card:hover .scan {
+    animation: scan 1.8s linear infinite;
   }
   .keycap {
     display: grid;
@@ -266,42 +311,79 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     white-space: nowrap;
   }
   .card:hover .keycap {
-    animation: keycap-blink 2.4s var(--ease-out) infinite;
+    animation: keycap-flash 1.8s linear infinite;
   }
-  /* Zeile für Zeile versetzt, damit das Aufleuchten über die Tasten wandert */
-  .card:hover .keycap:nth-child(7n + 2) {
-    animation-delay: 0.11s;
+  /* Spalte plus Zeile ergibt die Diagonale, auf der die Welle über die Tasten läuft */
+  .card:hover .wave-1 {
+    animation-delay: 0.07s;
   }
-  .card:hover .keycap:nth-child(7n + 3) {
-    animation-delay: 0.22s;
+  .card:hover .wave-2 {
+    animation-delay: 0.14s;
   }
-  .card:hover .keycap:nth-child(7n + 4) {
-    animation-delay: 0.33s;
+  .card:hover .wave-3 {
+    animation-delay: 0.21s;
   }
-  .card:hover .keycap:nth-child(7n + 5) {
-    animation-delay: 0.44s;
+  .card:hover .wave-4 {
+    animation-delay: 0.28s;
   }
-  .card:hover .keycap:nth-child(7n + 6) {
-    animation-delay: 0.55s;
+  .card:hover .wave-5 {
+    animation-delay: 0.35s;
   }
-  .card:hover .keycap:nth-child(7n + 7) {
-    animation-delay: 0.66s;
+  .card:hover .wave-6 {
+    animation-delay: 0.42s;
+  }
+  .card:hover .wave-7 {
+    animation-delay: 0.49s;
+  }
+  .card:hover .wave-8 {
+    animation-delay: 0.56s;
   }
   @keyframes pulse-run {
-    to {
-      stroke-dashoffset: 0;
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0.16;
+    }
+    100% {
+      opacity: 1;
+      stroke-dashoffset: -1.04;
     }
   }
-  @keyframes keycap-blink {
+  @keyframes pad-blink {
     0%,
-    35%,
+    100% {
+      fill: #0b0d14;
+    }
+    50% {
+      fill: var(--color-signal);
+    }
+  }
+  @keyframes scan {
+    0% {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    10%,
+    90% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+  @keyframes keycap-flash {
+    0%,
+    30%,
     100% {
       color: #a3a9b8;
       border-color: rgb(238 240 245 / 0.2);
+      background: #1a1e28;
     }
-    12% {
+    8% {
       color: var(--color-signal);
       border-color: var(--color-signal);
+      background: #0e2630;
+      text-shadow: 0 0 8px var(--color-signal);
     }
   }
 
@@ -328,19 +410,19 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     transform-origin: center;
   }
   .proj:hover .rings path {
-    animation: ring-out 3.2s var(--ease-out) infinite;
+    animation: ring-out 2.4s var(--ease-out) infinite;
   }
   .proj:hover .rings path:nth-child(2) {
-    animation-delay: 0.45s;
+    animation-delay: 0.30s;
   }
   .proj:hover .rings path:nth-child(3) {
-    animation-delay: 0.90s;
+    animation-delay: 0.60s;
   }
   .proj:hover .rings path:nth-child(4) {
-    animation-delay: 1.35s;
+    animation-delay: 0.90s;
   }
   .proj:hover .rings path:nth-child(5) {
-    animation-delay: 1.80s;
+    animation-delay: 1.20s;
   }
   @keyframes ring-out {
     0% {
@@ -368,40 +450,40 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
   }
   .card:hover .contour {
     stroke: var(--color-cidx);
-    animation: draw 1.4s var(--ease-out) both;
+    animation: draw 0.9s var(--ease-out) both;
   }
   .card:hover .contour:nth-child(2) {
-    animation-delay: 0.07s;
+    animation-delay: 0.035s;
   }
   .card:hover .contour:nth-child(3) {
-    animation-delay: 0.14s;
+    animation-delay: 0.070s;
   }
   .card:hover .contour:nth-child(4) {
-    animation-delay: 0.21s;
+    animation-delay: 0.105s;
   }
   .card:hover .contour:nth-child(5) {
-    animation-delay: 0.28s;
+    animation-delay: 0.140s;
   }
   .card:hover .contour:nth-child(6) {
-    animation-delay: 0.35s;
+    animation-delay: 0.175s;
   }
   .card:hover .contour:nth-child(7) {
-    animation-delay: 0.42s;
+    animation-delay: 0.210s;
   }
   .card:hover .contour:nth-child(8) {
-    animation-delay: 0.49s;
+    animation-delay: 0.245s;
   }
   .card:hover .contour:nth-child(9) {
-    animation-delay: 0.56s;
+    animation-delay: 0.280s;
   }
   .card:hover .contour:nth-child(10) {
-    animation-delay: 0.63s;
+    animation-delay: 0.315s;
   }
   .card:hover .contour:nth-child(11) {
-    animation-delay: 0.70s;
+    animation-delay: 0.350s;
   }
   .card:hover .contour:nth-child(12) {
-    animation-delay: 0.77s;
+    animation-delay: 0.385s;
   }
   .water {
     fill: none;
@@ -421,7 +503,7 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     opacity: 0.55;
   }
   .card:hover .bike {
-    animation: draw 1.2s var(--ease-out) 0.5s both;
+    animation: draw 0.8s var(--ease-out) 0.1s both;
   }
   .stop {
     fill: var(--color-sheet);
@@ -437,10 +519,10 @@ const stops = [[260, 200], [470, 160], [330, 210], [120, 282]];
     transform-origin: center;
   }
   .card:hover .ping {
-    animation: ping 1.8s var(--ease-out) 0.9s infinite;
+    animation: ping 1.8s var(--ease-out) 0.1s infinite;
   }
   .card:hover .ping-2 {
-    animation-delay: 1.8s;
+    animation-delay: 1s;
   }
   @keyframes draw {
     from {
