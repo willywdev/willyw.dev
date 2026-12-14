@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #131417;
-  --color-base: #212228;
-  --color-mantle: #181a1d;
-  --color-crust: #0c0d0f;
-  --color-surface0: #2b2c31;
-  --color-surface1: #3a3b42;
-  --color-overlay1: #8a8c94;
-  --color-subtext0: #a3a5ac;
-  --color-subtext1: #bcbec5;
-  --color-text: #d6d8de;
-
-  --color-accent: #3b82f6;
-  --color-accent-strong: #2563eb;
-  --color-accent-warm: #fb923c;
+  /* Graphit: fast schwarze, leicht kühle Neutrale, Bernstein als einziger Akzent */
+  --color-bg: #0f1114;
+  --color-sheet: #15181c;
+  --color-raised: #1e2227;
+  --color-ink: #ecebe6;
+  --color-ink2: #a9adb3;
+  --color-muted: #8a9098;
+  --color-line: rgb(236 235 230 / 0.08);
+  --color-line2: rgb(236 235 230 / 0.17);
+  --color-contour: #353b43;
+  --color-cidx: #525b66;
+  --color-accent: #f2a93b;
+  --color-water: #6fa3c7;
+  /* Signalfarbe von werkbank, nur in dessen Projektkachel */
+  --color-signal: #22e6ff;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: "Caveat", cursive;
 
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @view-transition {
@@ -33,7 +36,7 @@
 
   body {
     background-color: var(--color-bg);
-    color: var(--color-text);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -52,25 +55,58 @@
 }
 
 @layer components {
-  /* Höhenlinien-Relief, erzeugt mit scripts/gen-topo.mjs */
+  /* Höhenlinien-Relief, erzeugt mit scripts/gen-topo.mjs (nur noch auf der 404-Seite) */
   .topo {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     background: url("/topo.svg") center / cover no-repeat;
-    opacity: 0.16;
+    opacity: 0.08;
     -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
   }
 
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      background-color 0.15s var(--ease-out),
+      border-color 0.15s var(--ease-out),
+      opacity 0.15s var(--ease-out),
+      transform 0.12s var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-line2);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    background: var(--color-raised);
+  }
+
   .reveal {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 12px, 0);
     transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+      opacity 0.45s var(--ease-out),
+      transform 0.45s var(--ease-out);
   }
 
   .reveal.is-visible {

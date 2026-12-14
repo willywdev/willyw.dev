@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import SectionLabel from "../SectionLabel.astro";
 import { skillGroups } from "../../data/skills.js";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils.js";
@@ -8,36 +7,30 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<section id="stack" class="reveal border-t border-surface0/40 py-15">
-  <div class="mx-auto max-w-5xl px-6 sm:px-8">
+<section id="stack" class="reveal border-t border-line">
+  <div class="mx-auto max-w-[1200px] px-6 py-20 sm:px-10 md:py-24">
     <SectionLabel num="02" text={t("skills.label")} />
-    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-      <h2 class="text-[30px] font-bold tracking-tight text-white">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 md:mb-12">
+      <h2 class="text-[30px] font-medium leading-[1.15] tracking-[-0.02em] md:text-[36px]">
         {t("skills.heading")}
       </h2>
-      <p class="inline-flex items-center gap-2 font-mono text-[12px] text-overlay1">
-        <span class="size-1.5 rounded-full bg-accent-warm" aria-hidden="true"></span>
-        {t("skills.legend")}
+      <p class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[4px] border border-line2 px-3.5 py-2.5 font-mono text-[12px] text-ink2">
+        <span class="text-muted">{t("skills.legend.title")}</span>
+        <span class="flex items-center gap-2"><span class="dot dot-core" aria-hidden="true"></span>{t("skills.legend")}</span>
+        <span class="flex items-center gap-2"><span class="dot" aria-hidden="true"></span>{t("skills.legend.regular")}</span>
       </p>
     </div>
 
-    <div class="flex flex-col gap-7">
+    <div class="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
       {skillGroups.map((group) => (
         <div>
-          <p class="mb-3 font-mono text-[12px] uppercase tracking-wider text-overlay1">{t(group.titleKey)}</p>
-          <ul class="flex flex-wrap gap-2.5">
+          <h3 class="mb-3 border-b border-line pb-2 font-mono text-[12px] font-normal text-muted">{t(group.titleKey)}</h3>
+          <ul class="flex flex-col gap-2">
             {group.items.map((skill) => (
-              <li
-                class:list={[
-                  "inline-flex items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[14px]",
-                  skill.core
-                    ? "border-accent-warm/45 bg-accent-warm/8 text-white"
-                    : "border-surface0/50 bg-mantle text-subtext1",
-                ]}
-              >
-                <Icon name={skill.icon} class:list={["size-[18px]", skill.color]} />
+              <li class:list={["flex items-center gap-2.5 text-[15px]", skill.core ? "text-ink" : "text-ink2"]}>
+                <span class:list={["dot", skill.core && "dot-core"]} aria-hidden="true"></span>
                 {skill.name}
-                {skill.core && <span class="sr-only">({t("skills.legend")})</span>}
+                {skill.core && <span class="sr-only">({t("skills.legend.short")})</span>}
               </li>
             ))}
           </ul>
@@ -46,3 +39,17 @@ const t = useTranslations(lang);
     </div>
   </div>
 </section>
+
+<style>
+  .dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-ink2);
+  }
+  .dot-core {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+</style>

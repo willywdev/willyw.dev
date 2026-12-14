@@ -8,11 +8,27 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-surface0 bg-crust">
+<footer class="border-t border-line">
   <div
-    class="mx-auto flex max-w-5xl flex-col gap-1 px-6 py-6 font-mono text-[12.5px] text-overlay1 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+    class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 font-mono text-[12px] text-muted sm:px-10"
   >
     <span>© {year} {site.name}</span>
-    <span>{t("footer.built")}</span>
+    <span class="flex items-center gap-2">
+      <span class="scale-bar block h-[5px] w-16 border border-t-0 border-muted" aria-hidden="true"></span>
+      {t("footer.scale")}
+    </span>
+    <span class="sm:ml-auto">{t("footer.built")}</span>
   </div>
 </footer>
+
+<style>
+  .scale-bar {
+    background: linear-gradient(
+      90deg,
+      var(--color-muted) 25%,
+      transparent 25% 50%,
+      var(--color-muted) 50% 75%,
+      transparent 75%
+    );
+  }
+</style>

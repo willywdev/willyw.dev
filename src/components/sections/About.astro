@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import SectionLabel from "../SectionLabel.astro";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils.js";
 import { site } from "../../data/site.js";
@@ -12,33 +11,36 @@ const experienceYears = Math.floor(
 );
 
 const meta = [
-  { icon: "lucide:map-pin", text: t("about.meta.location") },
-  { icon: "lucide:code", text: t("about.meta.profession") },
-  { icon: "lucide:briefcase", text: t("about.meta.role") },
-  { icon: "lucide:globe", text: t("about.meta.domain") },
-  { icon: "lucide:git-branch", text: `${experienceYears}+ ${t("about.meta.experience")}` },
+  { key: t("about.meta.key.location"), value: t("about.meta.location") },
+  { key: t("about.meta.key.profession"), value: t("about.meta.profession") },
+  { key: t("about.meta.key.role"), value: t("about.meta.role") },
+  { key: t("about.meta.key.domain"), value: t("about.meta.domain") },
+  { key: t("about.meta.key.experience"), value: `${experienceYears}+ ${t("about.meta.experience")}` },
 ];
 ---
 
-<section id="ueber" class="reveal border-t border-surface0/40 py-15 bg-mantle">
-  <div class="mx-auto max-w-5xl px-6 sm:px-8">
-    <SectionLabel num="01" text={t("about.label")} />
-    <h2 class="mb-4 text-[30px] font-bold tracking-tight text-white">
-      {t("about.heading")}
-    </h2>
-    <p class="max-w-[60ch] text-[17px] leading-relaxed text-subtext1">
-      {t("about.body")}
-    </p>
+<section id="ueber" class="reveal border-t border-line">
+  <div class="mx-auto grid max-w-[1200px] gap-10 px-6 py-20 sm:px-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:py-24">
+    <div>
+      <SectionLabel num="01" text={t("about.label")} />
+      <h2 class="text-[30px] font-medium leading-[1.15] tracking-[-0.02em] md:text-[36px]">
+        {t("about.heading")}
+      </h2>
+    </div>
+    <div class="text-[17px] leading-[1.7] text-ink2">
+      <p>{t("about.body.1")}</p>
+      <p class="mt-5">{t("about.body.2")}</p>
 
-    <ul class="mt-6 flex flex-wrap gap-2.5">
-      {
-        meta.map((item) => (
-          <li class="inline-flex items-center gap-2 rounded-lg border border-surface0/50 bg-surface0/25 px-3 py-1.5 font-mono text-[12.5px] text-subtext0">
-            <Icon name={item.icon} class="size-4 text-accent-warm" />
-            {item.text}
-          </li>
-        ))
-      }
-    </ul>
+      <dl class="mt-10 grid grid-cols-2 overflow-hidden rounded-[4px] border border-line2 text-ink sm:grid-cols-3">
+        {
+          meta.map((item) => (
+            <div class="-ml-px -mt-px border-l border-t border-line2 px-3 py-3.5 sm:px-4">
+              <dt class="font-mono text-[11px] text-muted">{item.key}</dt>
+              <dd class="mt-1 text-[14px] leading-snug break-words hyphens-auto">{item.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </div>
 </section>

@@ -3,117 +3,175 @@ import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils.js";
 import avatar from "../../assets/avatar.png";
+import relief from "../../data/maps/hero.json";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const roles = {
-  de: ["Technical_Lead", "JavaScript_Experte", "Geo_Tüftler", "Problemlöser"],
-  en: ["Technical_Lead", "JavaScript_expert", "Geo_tinkerer", "Problem_solver"],
-};
+const asOf = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "de-DE", { month: "short", year: "numeric" })
+  .format(new Date())
+  .replace(".", "");
+const columns = ["A", "B", "C", "D"];
+const rows = ["1", "2", "3"];
 ---
 
-<section
-  class="relative overflow-hidden px-6 pb-20 pt-[5.5rem] text-center sm:px-8"
->
-  <div class="topo" aria-hidden="true"></div>
-
-  <div class="relative z-10 mx-auto max-w-3xl">
-    <div class="avatar-wrap mx-auto mb-7 w-fit">
-      <Image
-        src={avatar}
-        alt="Wilhelm Werwein"
-        width={208}
-        height={208}
-        loading="eager"
-        class="avatar size-[104px] rounded-full object-cover"
-      />
+<section id="top" class="mx-auto max-w-[1200px] px-6 pb-20 pt-14 sm:px-10 md:pb-28 md:pt-24">
+  <div class="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-16">
+    <div>
+      <p class="mb-5 font-mono text-[13px] text-muted md:mb-6">{t("hero.kicker")}</p>
+      <h1 class="text-[44px] font-medium leading-[1.02] tracking-[-0.035em] sm:text-[60px] lg:text-[72px]">
+        Wilhelm<br />Werwein
+      </h1>
+      <p class="mt-6 max-w-[30rem] text-[17px] leading-[1.55] text-ink2 md:mt-7 md:text-[19px]">
+        {t("hero.sub")}
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3 md:mt-10">
+        <a href="#projekte" class="btn btn-primary">
+          {t("hero.cta.projects")}
+          <Icon name="lucide:arrow-right" class="size-4" />
+        </a>
+        <a href="#ueber" class="btn btn-secondary">{t("hero.cta.about")}</a>
+      </div>
     </div>
-    <p class="mb-5 font-mono text-[14px] text-accent">
-      <span class="text-overlay1">/home/</span><span id="role-rotator" data-roles={JSON.stringify(roles[lang])}>{roles[lang][0]}</span><span class="role-caret">▋</span>
-    </p>
 
-    <h1
-      class="text-balance text-[clamp(40px,7vw,68px)] font-extrabold leading-[1.03] tracking-tight text-white"
-    >
-      Wilhelm&nbsp;Werwein
-    </h1>
+    <figure class="m-0" aria-label={t("hero.map.label")}>
+      <div class="relative rounded-[4px] border border-line2 bg-sheet p-5 sm:p-7">
+        <div class="relative">
+        <div class="ticks font-mono text-[10px] text-muted" aria-hidden="true">
+          <div class="tick-cols grid grid-cols-4 text-center">{columns.map((c) => <span>{c}</span>)}</div>
+          <div class="tick-rows grid grid-rows-3 items-center">{rows.map((r) => <span>{r}</span>)}</div>
+        </div>
+        <div class="relative overflow-hidden border border-line2">
+          <svg viewBox="0 0 600 480" class="block h-auto w-full" aria-hidden="true">
+            {[150, 300, 450].map((x) => <line x1={x} y1="0" x2={x} y2="480" class="grid-line" />)}
+            {[160, 320].map((y) => <line x1="0" y1={y} x2="600" y2={y} class="grid-line" />)}
+            {relief.map((c) => <path d={c.d} class:list={["contour", c.index && "contour-index"]} />)}
+            <path class="river" d="M-10 398 C 70 382 110 318 190 322 S 318 428 420 404 S 548 318 612 338" />
+            <path class="route" d="M64 446 C 140 436 150 378 214 362 S 318 330 362 262" />
+            <circle cx="64" cy="446" r="5" class="fill-sheet stroke-accent" stroke-width="2" />
+            <circle cx="214" cy="362" r="4" class="fill-accent" />
+          </svg>
 
-    <p
-      class="mx-auto mt-5 max-w-[50ch] text-[clamp(16px,1.7vw,19px)] text-subtext0"
-    >
-      {t("hero.sub")}
-    </p>
+          <div class="absolute left-[63.33%] top-[43.75%] flex -translate-x-1/2 -translate-y-full flex-col items-center">
+            <Image
+              src={avatar}
+              alt="Wilhelm Werwein"
+              width={128}
+              height={128}
+              loading="eager"
+              class="avatar size-12 rounded-full border-[3px] border-sheet object-cover sm:size-16"
+            />
+            <svg width="14" height="9" viewBox="0 0 14 9" class="-mt-px fill-accent" aria-hidden="true"><path d="M0 0h14L7 9z" /></svg>
+          </div>
 
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <a
-        href="#projekte"
-        class="inline-flex items-center gap-2 rounded-[10px] bg-accent-strong px-5 py-3 text-[15px] font-medium text-white transition-colors hover:brightness-110"
-      >
-        {t("hero.cta.projects")}
-        <Icon name="lucide:arrow-right" class="size-[18px]" />
-      </a>
-      <a
-        href="#ueber"
-        class="inline-flex items-center gap-2 rounded-[10px] border border-surface1 px-5 py-3 text-[15px] font-medium text-text transition-colors hover:border-overlay1 hover:text-white"
-      >
-        {t("hero.cta.about")}
-      </a>
-    </div>
+          <p class="absolute left-[72%] top-[11%] m-0 -rotate-[4deg] font-hand text-[19px] font-medium leading-none text-ink2 sm:text-[26px]">
+            {t("hero.map.me")}
+          </p>
+          <svg
+            viewBox="0 0 70 60"
+            class="absolute left-[68.5%] top-[18.5%] w-[9%] fill-none stroke-ink2"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M50 4 C 40 10 28 18 14 40" /><path d="M12 30 L14 41 L23 36" />
+          </svg>
+
+          <p class="map-label left-[4%] top-[82.5%]">{t("hero.map.start")}</p>
+          <p class="map-label left-[37.5%] top-[73%]">{t("hero.map.now")}</p>
+        </div>
+        </div>
+
+        <dl class="mt-4 grid grid-cols-3 border border-line2 font-mono text-[12px] sm:mt-5">
+          <div class="px-3 py-2">
+            <dt class="text-muted">{t("hero.map.scale")}</dt>
+            <dd>1 : 1</dd>
+          </div>
+          <div class="border-l border-line2 px-3 py-2">
+            <dt class="text-muted">{t("hero.map.date")}</dt>
+            <dd>{asOf}</dd>
+          </div>
+          <div class="border-l border-line2 px-3 py-2">
+            <dt class="text-muted">{t("hero.map.sheet")}</dt>
+            <dd>WW-01</dd>
+          </div>
+        </dl>
+      </div>
+    </figure>
   </div>
 </section>
 
 <style>
+  dd {
+    margin: 0;
+  }
+
+  /* Planquadrat-Beschriftung am Kartenrand */
+  .tick-cols {
+    position: absolute;
+    inset: -14px 0 auto;
+    line-height: 1;
+  }
+  .tick-rows {
+    position: absolute;
+    inset: 0 auto 0 -13px;
+    line-height: 1;
+  }
+  @media (min-width: 640px) {
+    .tick-cols {
+      top: -18px;
+    }
+    .tick-rows {
+      left: -18px;
+    }
+  }
+
+  .grid-line {
+    stroke: var(--color-line);
+    stroke-dasharray: 2 4;
+  }
+  .contour {
+    fill: none;
+    stroke: var(--color-contour);
+    stroke-width: 0.9;
+  }
+  .contour-index {
+    stroke: var(--color-cidx);
+    stroke-width: 1.3;
+  }
+  .river {
+    fill: none;
+    stroke: var(--color-water);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+  .route {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 5 6;
+    stroke-linecap: round;
+  }
   .avatar {
     box-shadow:
-      0 0 0 2px color-mix(in oklab, var(--color-accent-warm) 75%, transparent),
-      0 0 0 7px color-mix(in oklab, var(--color-accent-warm) 12%, transparent),
-      0 16px 40px -14px rgba(0, 0, 0, 0.65);
+      0 0 0 1.5px var(--color-accent),
+      0 8px 20px -8px rgb(0 0 0 / 0.5);
   }
-
-  .role-caret { color: var(--color-accent); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .role-caret { animation: role-blink 1.1s steps(2, end) infinite; }
-    .avatar-wrap { animation: avatar-float 6.5s ease-in-out infinite; }
+  .map-label {
+    position: absolute;
+    margin: 0;
+    padding: 2px 6px;
+    background: var(--color-sheet);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-ink2);
+    white-space: nowrap;
   }
-
-  @keyframes role-blink { 50% { opacity: 0; } }
-
-  @keyframes avatar-float {
-    50% { transform: translateY(-7px); }
+  @media (max-width: 639px) {
+    .map-label {
+      font-size: 10px;
+      padding: 1px 4px;
+    }
   }
 </style>
-
-<script>
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  let rotatorTimer = null;
-
-  function initRotator() {
-    const el = document.getElementById("role-rotator");
-    if (!el) return;
-
-    if (rotatorTimer !== null) {
-      clearTimeout(rotatorTimer);
-      rotatorTimer = null;
-    }
-
-    const roles = JSON.parse(el.dataset.roles);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce && roles.length > 1) {
-      let i = 0, j = roles[0].length, deleting = true;
-      function tick() {
-        const word = roles[i];
-        if (deleting) j--; else j++;
-        el.textContent = word.slice(0, j);
-        let delay = deleting ? 38 : 70;
-        if (!deleting && j === word.length) { deleting = true; delay = 1500; }
-        else if (deleting && j === 0) { deleting = false; i = (i + 1) % roles.length; delay = 320; }
-        rotatorTimer = setTimeout(tick, delay);
-      }
-      rotatorTimer = setTimeout(tick, 1500);
-    }
-  }
-
-  initRotator();
-</script>
