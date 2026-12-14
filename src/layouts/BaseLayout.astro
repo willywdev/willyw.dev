@@ -23,23 +23,45 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 const deHref = new URL(getAlternatePath(Astro.url, "de"), site.url).href;
 const enHref = new URL(getAlternatePath(Astro.url, "en"), site.url).href;
 
-const personSchema = {
+const personId = `${site.url}/#person`;
+const isHome = Astro.url.pathname === "/" || Astro.url.pathname === "/en/";
+const schema = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Wilhelm Werwein",
-  url: site.url,
-  jobTitle: "Technical Lead & Senior JavaScript Engineer",
-  sameAs: [site.social.github],
-  knowsAbout: ["JavaScript","TypeScript","Vue","Node.js","Rust","Go","Geoinformatik","Web Development","Software Architecture"],
-  address: { "@type": "PostalAddress", addressCountry: "DE" },
-  image: site.url + "/og.png",
-};
-const siteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Wilhelm Werwein",
-  url: site.url,
-  inLanguage: ["de","en"],
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: site.name,
+      alternateName: "willywdev",
+      url: site.url,
+      email: `mailto:${site.email}`,
+      image: site.url + "/og.png",
+      jobTitle: site.role,
+      description: t("meta.description"),
+      sameAs: [site.social.github],
+      knowsAbout: ["JavaScript", "TypeScript", "Vue.js", "Node.js", "Rust", "Go", "OpenLayers", "WebGIS", lang === "en" ? "Geoinformatics" : "Geoinformatik", "Software Architecture"],
+      address: { "@type": "PostalAddress", addressCountry: "DE" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      name: site.name,
+      url: site.url,
+      inLanguage: ["de", "en"],
+      publisher: { "@id": personId },
+    },
+    ...(isHome
+      ? [{
+          "@type": "ProfilePage",
+          "@id": `${canonical}#profile`,
+          url: canonical,
+          name: title,
+          inLanguage: lang,
+          isPartOf: { "@id": `${site.url}/#website` },
+          mainEntity: { "@id": personId },
+        }]
+      : []),
+  ],
 };
 ---
 
@@ -66,7 +88,8 @@ const siteSchema = {
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === "en" ? "en_US" : "de_DE"} />
-    <meta property="og:site_name" content={site.domain} />
+    <meta property="og:locale:alternate" content={lang === "en" ? "de_DE" : "en_US"} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -83,8 +106,7 @@ const siteSchema = {
     <meta property="og:image:alt" content="Wilhelm Werwein — Technical Lead & Senior JavaScript Engineer" />
     <meta name="twitter:image" content={new URL("/og.png", site.url).href} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
-    <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
 
   <body class="min-h-dvh">
